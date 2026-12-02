@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IdentityFlow IAM — Kurumsal Hesap & Yetki Otomasyonu</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .pill {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: #e5e7eb;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent-dark);
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #0369a1; }
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .btn-secondary:hover { background: #374151; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--accent);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      margin: 2px 4px 2px 0;
+      font-family: Consolas, monospace;
+    }
+    .license {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .audit-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #6ee7b7;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .audit-line {
+      padding: 4px 0;
+      border-bottom: 1px dashed #1f2937;
+    }
+    .pass-code {
+      font-family: Consolas, monospace;
+      background: #090d16;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #f9a8d4;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>IdentityFlow IAM — Personel Onboarding & RBAC Otomasyonu</h1>
+        <div class="subtitle">Python Backend Simülasyonu • Türkçe Karakter Normalizasyonu • ISO 27001 Denetim İzi</div>
+      </div>
+      <div class="pill">● RBAC Politika Motoru Aktif</div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Aktif Personel Hesabı</div>
+        <div class="stat-value" id="statUsers">4</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Atanan Güvenlik Grubu</div>
+        <div class="stat-value" id="statGroups">11</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Audit Log Kayıtları</div>
+        <div class="stat-value" id="statLogs">4</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Parola Politikası</div>
+        <div class="stat-value" style="font-size:20px; color:#38bdf8; margin-top:10px;">16 Karakter / CSPRNG</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Yeni Personel Hesabı Aç (Onboarding)</h2>
+        <form id="onboardForm">
+          <label for="firstName">Ad</label>
+          <input id="firstName" type="text" placeholder="Örn: Çağrı" required />
+
+          <label for="lastName">Soyad</label>
+          <input id="lastName" type="text" placeholder="Örn: Şahin" required />
+
+          <label for="department">Departman (RBAC Politikası)</label>
+          <select id="department">
+            <option value="IT">IT Support (M365_E5)</option>
+            <option value="Finance">Finance (M365_E3)</option>
+            <option value="Sales">Sales (M365_Business_Standard)</option>
+            <option value="HR">Human Resources (M365_E3)</option>
+          </select>
+
+          <button class="btn" type="submit">Hesap Üret ve Yetkileri Ata</button>
+          <button class="btn btn-secondary" type="button" id="resetBtn">Varsayılan CSV Verisine Dön</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel" style="overflow-x:auto;">
+          <h2>Oluşturulan Kurumsal Hesaplar (provisioned_accounts.json)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Personel</th>
+                <th>UPN / E-Posta</th>
+                <th>M365 Lisans</th>
+                <th>Güvenlik Grupları</th>
+                <th>Geçici Parola</th>
+              </tr>
+            </thead>
+            <tbody id="accountsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>ISO 27001 Denetim İzi (iam_audit.log)</h2>
+          <div class="audit-box" id="auditBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RBAC_POLICIES = {
+      Finance: {
+        license: "M365_E3",
+        groups: ["SG_ERP_Finance", "SG_FileShare_Finance", "SG_VPN_Users"]
+      },
+      IT: {
+        license: "M365_E5",
+        groups: ["SG_HelpDesk_L2", "SG_Monitoring_Read", "SG_VPN_Admins"]
+      },
+      Sales: {
+        license: "M365_Business_Standard",
+        groups: ["SG_CRM_Enterprise", "SG_External_Mail", "SG_VPN_Users"]
+      },
+      HR: {
+        license: "M365_E3",
+        groups: ["SG_HRIS_Portal", "SG_Confidential_Docs"]
+      }
+    };
+
+    const INITIAL_ACCOUNTS = [
+      {
+        fullName: "Çağrı Öztürk",
+        upn: "cagri.ozturk@kurumsal.local",
+        department: "Finance",
+        license: "M365_E3",
+        groups: ["SG_ERP_Finance", "SG_FileShare_Finance", "SG_VPN_Users"],
+        tempPass: "K9#mP2$vL8@xQ4!z"
+      },
+      {
+        fullName: "Elif Şevval Güneş",
+        upn: "elif.sevval.gunes@kurumsal.local",
+        department: "IT",
+        license: "M365_E5",
+        groups: ["SG_HelpDesk_L2", "SG_Monitoring_Read", "SG_VPN_Admins"],
+        tempPass: "R4@tW7!nB3#yH6$c"
+      },
+      {
+        fullName: "Kaan Yıldırım",
+        upn: "kaan.yildirim@kurumsal.local",
+        department: "Sales",
+        license: "M365_Business_Standard",
+        groups: ["SG_CRM_Enterprise", "SG_External_Mail", "SG_VPN_Users"],
+        tempPass: "M2$kF9@pD5!wZ8#q"
+      },
+      {
+        fullName: "Zeynep Aydın",
+        upn: "zeynep.aydin@kurumsal.local",
+        department: "HR",
+        license: "M365_E3",
+        groups: ["SG_HRIS_Portal", "SG_Confidential_Docs"],
+        tempPass: "V7!gN4#sJ1@bX9$r"
+      }
+    ];
+
+    let accounts = [];
+    let logs = [];
+
+    function normalizeTr(str) {
+      const map = { "İ": "i", "I": "i", "ı": "i", "Ş": "s", "ş": "s", "Ğ": "g", "ğ": "g", "Ü": "u", "ü": "u", "Ö": "o", "ö": "o", "Ç": "c", "ç": "c" };
+      return str
+        .trim()
+        .split("")
+        .map(ch => map[ch] || ch)
+        .join("")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .trim()
+        .replace(/\s+/g, ".");
+    }
+
+    function generatePassword(len = 16) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, n => chars[n % chars.length]).join("");
+    }
+
+    function nowIso() {
+      return new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+    }
+
+    function initDefault() {
+      accounts = JSON.parse(JSON.stringify(INITIAL_ACCOUNTS));
+      logs = accounts.map(acc => `[${nowIso()}] PROVISION_SUCCESS | UPN=${acc.upn} | DEPT=${acc.department} | LICENSE=${acc.license} | GROUPS=${acc.groups.join(",")}`);
+      render();
+    }
+
+    function render() {
+      const tbody = document.getElementById("accountsBody");
+      tbody.innerHTML = accounts.map(acc => `
+        <tr>
+          <td><strong>${acc.fullName}</strong><br><span style="color:#9ca3af;font-size:12px;">${acc.department}</span></td>
+          <td style="font-family:Consolas,monospace;color:#7dd3fc;">${acc.upn}</td>
+          <td><span class="license">${acc.license}</span></td>
+          <td>${acc.groups.map(g => `<span class="badge">${g}</span>`).join("")}</td>
+          <td><span class="pass-code">${acc.tempPass}</span></td>
+        </tr>
+      `).join("");
+
+      const auditBox = document.getElementById("auditBox");
+      auditBox.innerHTML = logs.map(line => `<div class="audit-line">${line}</div>`).join("");
+
+      document.getElementById("statUsers").textContent = accounts.length;
+      document.getElementById("statGroups").textContent = accounts.reduce((sum, a) => sum + a.groups.length, 0);
+      document.getElementById("statLogs").textContent = logs.length;
+    }
+
+    document.getElementById("onboardForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const first = document.getElementById("firstName").value;
+      const last = document.getElementById("lastName").value;
+      const dept = document.getElementById("department").value;
+
+      const baseUser = `${normalizeTr(first)}.${normalizeTr(last)}`;
+      let candidate = baseUser;
+      let counter = 2;
+      while (accounts.some(a => a.upn === `${candidate}@kurumsal.local`)) {
+        candidate = `${baseUser}${counter}`;
+        counter++;
+      }
+
+      const policy = RBAC_POLICIES[dept];
+      const newAcc = {
+        fullName: `${first.trim()} ${last.trim()}`,
+        upn: `${candidate}@kurumsal.local`,
+        department: dept,
+        license: policy.license,
+        groups: policy.groups,
+        tempPass: generatePassword(16)
+      };
+
+      accounts.unshift(newAcc);
+      logs.unshift(`[${nowIso()}] PROVISION_SUCCESS | UPN=${newAcc.upn} | DEPT=${dept} | LICENSE=${policy.license} | GROUPS=${policy.groups.join(",")}`);
+      render();
+      this.reset();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", initDefault);
+    initDefault();
+  </script>
+</body>
+</html>
