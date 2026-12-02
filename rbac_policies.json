@@ -1,0 +1,36 @@
+{
+  "domain": "kurumsal.local",
+  "password_length": 14,
+  "departments": {
+    "Finans": {
+      "ou": "OU=Finance,DC=kurumsal,DC=local",
+      "security_groups": ["SG_ERP_Finance", "SG_FileShare_Finance", "SG_VPN_Users"],
+      "license": "M365_E3",
+      "vpn_enabled": true
+    },
+    "BT": {
+      "ou": "OU=IT_Operations,DC=kurumsal,DC=local",
+      "security_groups": ["SG_HelpDesk_L2", "SG_Monitoring_Read", "SG_VPN_Admins"],
+      "license": "M365_E5",
+      "vpn_enabled": true
+    },
+    "Satış": {
+      "ou": "OU=Sales,DC=kurumsal,DC=local",
+      "security_groups": ["SG_CRM_Enterprise", "SG_External_Mail", "SG_VPN_Users"],
+      "license": "M365_Business_Standard",
+      "vpn_enabled": true
+    },
+    "İnsan Kaynakları": {
+      "ou": "OU=HR,DC=kurumsal,DC=local",
+      "security_groups": ["SG_HRIS_Portal", "SG_Confidential_Docs"],
+      "license": "M365_E3",
+      "vpn_enabled": false
+    }
+  },
+  "default_policy": {
+    "ou": "OU=General_Users,DC=kurumsal,DC=local",
+    "security_groups": ["SG_Domain_Users", "SG_Intranet_Access"],
+    "license": "M365_F3",
+    "vpn_enabled": false
+  }
+}

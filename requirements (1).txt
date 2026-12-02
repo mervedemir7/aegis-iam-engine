@@ -1,0 +1,1 @@
+# Sıfır dış bağımlılık (Zero-Dependency) - Python 3.9+ standart kütüphaneleri yeterlidir.
